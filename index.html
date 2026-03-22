@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quickkey — Typing, Simplified</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --cream-dark: #ede6d6;
+    --cream-mid: #f9f5ee;
+    --silver: #b8bcc8;
+    --silver-light: #d4d8e2;
+    --silver-bright: #e8eaf0;
+    --silver-dark: #8a8f9e;
+    --chrome: #c8ccd8;
+    --metal-shine: linear-gradient(135deg, #e0e4ee 0%, #b0b4c4 30%, #d8dce8 50%, #a0a4b4 70%, #c8ccd8 100%);
+    --gold-accent: #c4a882;
+    --navy: #1b2a4a;
+    --navy-mid: #243560;
+    --navy-light: #2e4275;
+    --navy-pale: #d6dff0;
+    --deep: #1b2a4a;
+    --text: #2c3550;
+    --text-light: #5a6070;
+    --shadow: rgba(27,42,74,0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--cream);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRAIN OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(245,240,232,0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(184,188,200,0.35);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--metal-shine);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .nav-logo span {
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  nav ul li a {
+    text-decoration: none;
+    color: var(--text-light);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  nav ul li a:hover { color: var(--deep); }
+
+  .nav-cta {
+    background: var(--navy) !important;
+    color: var(--cream) !important;
+    padding: 0.5rem 1.4rem;
+    border-radius: 2px;
+    font-weight: 700 !important;
+    transition: opacity 0.3s !important;
+  }
+  .nav-cta:hover { opacity: 0.82; }
+
+  /* ─── HERO ─── */
+  #home {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 8rem 4rem 6rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(46,66,117,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 100%, rgba(196,168,130,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 10% 60%, rgba(27,42,74,0.06) 0%, transparent 60%),
+      var(--cream);
+  }
+
+  .hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(184,188,200,0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(184,188,200,0.15) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-content {
+    position: relative;
+    text-align: center;
+    max-width: 860px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--navy-light);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--navy-light);
+    opacity: 0.4;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.2rem, 7vw, 6.5rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    color: var(--deep);
+  }
+
+  .hero-title .shimmer {
+    background: linear-gradient(135deg, #9a9faf 0%, #c8ccd8 30%, #a8acbc 50%, #b0b4c4 70%, #d0d4e0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.3rem;
+    color: var(--text-light);
+    font-weight: 300;
+    font-style: italic;
+    max-width: 560px;
+    margin: 0 auto 3rem;
+    line-height: 1.8;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 1rem 2.6rem;
+    background: var(--navy);
+    color: var(--cream);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 4px 20px rgba(27,42,74,0.28);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    background: var(--navy-mid);
+    box-shadow: 0 8px 30px rgba(27,42,74,0.36);
+  }
+
+  .btn-secondary {
+    display: inline-block;
+    padding: 1rem 2.6rem;
+    background: transparent;
+    color: var(--navy);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    border: 1.5px solid var(--navy-light);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--navy);
+    background: rgba(27,42,74,0.06);
+  }
+
+  /* ─── KEYBOARD VISUAL ─── */
+  .hero-keyboard {
+    margin-top: 5rem;
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .keyboard-wrap {
+    background: linear-gradient(160deg, #dde0ea 0%, #c0c4d4 40%, #d0d4e0 100%);
+    border-radius: 12px;
+    padding: 28px 36px 36px;
+    box-shadow:
+      0 24px 64px rgba(0,0,0,0.18),
+      0 4px 12px rgba(0,0,0,0.1),
+      inset 0 2px 0 rgba(255,255,255,0.6),
+      inset 0 -2px 0 rgba(0,0,0,0.08);
+    display: inline-block;
+  }
+
+  .keyboard-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    justify-content: center;
+  }
+
+  .key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #f5f3ee 0%, #e8e4da 60%, #d8d4ca 100%);
+    border-radius: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+    box-shadow:
+      0 4px 0 #a8aab8,
+      0 6px 8px rgba(0,0,0,0.18),
+      inset 0 1px 0 rgba(255,255,255,0.9);
+    user-select: none;
+    position: relative;
+    letter-spacing: 0.05em;
+  }
+
+  .key:hover {
+    background: linear-gradient(160deg, #ffffff 0%, #f0ece2 60%, #e4e0d6 100%);
+  }
+
+  .key.pressed, .key:active {
+    transform: translateY(3px);
+    box-shadow:
+      0 1px 0 #a8aab8,
+      0 2px 4px rgba(0,0,0,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.6);
+    background: linear-gradient(160deg, #e8e4da 0%, #dcd8ce 100%);
+  }
+
+  .key.w40 { width: 40px; height: 40px; }
+  .key.w56 { width: 56px; height: 40px; }
+  .key.w72 { width: 72px; height: 40px; }
+  .key.w96 { width: 96px; height: 40px; }
+  .key.w120 { width: 120px; height: 40px; }
+  .key.w200 { width: 200px; height: 40px; }
+  .key.highlighted {
+    background: linear-gradient(160deg, #c8d4e8 0%, #a0b4d0 60%, #b0c0d8 100%);
+    color: var(--navy);
+  }
+
+  .keyboard-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+    text-align: center;
+    margin-top: 1rem;
+  }
+
+  /* ─── QUICKKEY CUSTOM LAYOUT ─── */
+  .qk-wrap {
+    display: inline-block;
+  }
+
+  .qk-layout {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .qk-col-left {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .qk-divider {
+    width: 18px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .qk-divider::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 10%;
+    bottom: 10%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(27,42,74,0.2), rgba(184,188,200,0.5), rgba(27,42,74,0.2), transparent);
+    transform: translateX(-50%);
+  }
+
+  .qk-col-right {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .qk-key {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 6px;
+    position: relative;
+    font-size: unset;
+  }
+
+  .qk-key.qk-mid-only {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .key-mid {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .key-upper {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--navy);
+    line-height: 1;
+    align-self: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .key-lower {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.06em;
+    line-height: 1;
+    align-self: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .qk-fn {
+    background: linear-gradient(160deg, #c8d4e8 0%, #a8b8d0 60%, #b8c4d8 100%) !important;
+  }
+
+  .qk-fn .key-mid {
+    color: var(--navy);
+    font-size: 0.72rem;
+  }
+
+  /* ─── SECTION SHARED ─── */
+  section {
+    padding: 7rem 4rem;
+    position: relative;
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--navy-light);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--navy-light);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--deep);
+    margin-bottom: 1.5rem;
+  }
+
+  .section-body {
+    font-size: 1.15rem;
+    color: var(--text-light);
+    line-height: 1.85;
+    max-width: 680px;
+    font-weight: 300;
+  }
+
+  /* ─── ABOUT ─── */
+  #about {
+    background: var(--cream-mid);
+    border-top: 1px solid rgba(27,42,74,0.1);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, rgba(27,42,74,0.07) 0%, rgba(46,66,117,0.04) 100%);
+    border: 1px solid rgba(27,42,74,0.15);
+    padding: 1.8rem;
+    border-radius: 4px;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-panel {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 100%);
+    border-radius: 8px;
+    padding: 3rem;
+    box-shadow: 0 20px 60px rgba(27,42,74,0.28), inset 0 1px 0 rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-panel::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  }
+
+  .about-tagline {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--cream);
+    font-style: italic;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .about-tagline::before {
+    content: '"';
+    font-size: 5rem;
+    line-height: 0;
+    position: absolute;
+    top: 1.5rem;
+    left: -1rem;
+    color: rgba(255,255,255,0.15);
+    font-family: Georgia, serif;
+  }
+
+  /* ─── FEATURES ─── */
+  #features {
+    background: var(--cream);
+    border-top: 1px solid rgba(27,42,74,0.1);
+  }
+
+  .features-header {
+    max-width: 620px;
+    margin-bottom: 5rem;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    border: 1px solid rgba(27,42,74,0.12);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .feature-card {
+    background: var(--cream-mid);
+    padding: 2.8rem 2.2rem;
+    transition: background 0.3s;
+    border-right: 1px solid rgba(27,42,74,0.08);
+    border-bottom: 1px solid rgba(27,42,74,0.08);
+  }
+
+  .feature-card:hover {
+    background: linear-gradient(160deg, rgba(27,42,74,0.06) 0%, var(--cream-mid) 100%);
+  }
+
+  .feature-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--navy);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.4rem;
+    box-shadow: 0 4px 12px rgba(27,42,74,0.25);
+  }
+
+  .feature-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--deep);
+    margin-bottom: 0.7rem;
+  }
+
+  .feature-desc {
+    font-size: 1rem;
+    color: var(--text-light);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ─── DEMO ─── */
+  #demo {
+    background: linear-gradient(180deg, var(--cream-dark) 0%, var(--cream) 100%);
+    border-top: 1px solid rgba(184,188,200,0.25);
+  }
+
+  .demo-header {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 4rem;
+  }
+
+  .demo-header .section-label { justify-content: center; }
+  .demo-header .section-label::before { display: none; }
+
+  .demo-container {
+    background: var(--deep);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.22), 0 4px 16px rgba(0,0,0,0.12);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .demo-topbar {
+    background: #1e2028;
+    padding: 0.9rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .demo-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .demo-dot.red { background: #ff5f57; }
+  .demo-dot.yellow { background: #febc2e; }
+  .demo-dot.green { background: #28c840; }
+
+  .demo-title-bar {
+    flex: 1;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  .demo-tabs {
+    display: flex;
+    background: #22252f;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .demo-tab {
+    padding: 0.9rem 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .demo-tab.active {
+    color: var(--silver-light);
+    border-bottom-color: var(--silver);
+  }
+
+  .demo-tab:hover:not(.active) { color: rgba(255,255,255,0.65); }
+
+  .demo-body {
+    padding: 3rem;
+    min-height: 420px;
+  }
+
+  .demo-panel { display: none; }
+  .demo-panel.active { display: block; }
+
+  /* CAD Viewer panel */
+  .cad-viewer {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .cad-viewport {
+    flex: 1;
+    background: #1a1c24;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cad-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(184,188,200,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(184,188,200,0.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  /* 3D Keyboard CAD using CSS perspective */
+  .cad-keyboard-3d {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    transform: rotateX(28deg) rotateY(-25deg);
+    cursor: grab;
+  }
+
+  .cad-keyboard-3d:active {
+    cursor: grabbing;
+  }
+
+  .cad-body {
+    display: flex;
+    align-items: stretch;
+    transform-style: preserve-3d;
+    transform-origin: bottom center;
+    transition: transform 0.15s ease;
+    gap: 0;
+    background: linear-gradient(160deg, #c8ccd8 0%, #a0a4b4 50%, #b8bcc8 100%);
+    border-radius: 8px;
+    padding: 14px 16px 18px;
+    box-shadow:
+      0 16px 0 #6a6e7e,
+      0 20px 20px rgba(0,0,0,0.5),
+      inset 0 2px 0 rgba(255,255,255,0.4);
+    position: relative;
+  }
+
+  .cad-wedge {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-top: -1px;
+    overflow: visible;
+    transition: height 0.2s ease;
+  }
+
+  .cad-keyboard-3d {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .cad-divider-line {
+    width: 12px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .cad-divider-line::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 5%;
+    bottom: 5%;
+    width: 1px;
+    background: rgba(0,0,0,0.15);
+    transform: translateX(-50%);
+  }
+
+  .cad-right-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .cad-qkey {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(160deg, #f0ede6 0%, #e0dcd2 60%, #d4d0c8 100%);
+    border-radius: 4px;
+    box-shadow:
+      0 3px 0 #9a9aaa,
+      0 4px 6px rgba(0,0,0,0.25),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 3px;
+  }
+
+  .cad-qkey.cad-fn {
+    background: linear-gradient(160deg, #b8c8dc 0%, #98a8c0 60%, #a8b8d0 100%);
+    box-shadow:
+      0 3px 0 #6a7a90,
+      0 4px 6px rgba(0,0,0,0.25),
+      inset 0 1px 0 rgba(255,255,255,0.5);
+    justify-content: center;
+  }
+
+  .cad-key-top {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.42rem;
+    font-weight: 400;
+    color: #1b2a4a;
+    line-height: 1;
+    text-align: center;
+    width: 100%;
+  }
+
+  .cad-key-bot {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.36rem;
+    font-weight: 700;
+    color: #3a4060;
+    line-height: 1;
+    text-align: center;
+    width: 100%;
+  }
+
+  .cad-key-mid {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.38rem;
+    font-weight: 700;
+    color: #1b2a4a;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .cad-controls {
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .cad-control-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .cad-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.12);
+    outline: none;
+  }
+
+  .cad-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--metal-shine);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+
+  .cad-spec {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 1rem;
+  }
+
+  .cad-spec-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.4);
+    padding: 0.25rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .cad-spec-row:last-child { border-bottom: none; }
+  .cad-spec-row span:last-child { color: var(--silver-light); }
+
+  /* Typing Simulator */
+  .sim-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.8rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .sim-status-bar span.active-mode {
+    color: var(--silver-light);
+  }
+
+  .sim-screen {
+    background: #0e1016;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 0 0 6px 6px;
+    padding: 1.5rem 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    color: #c8ccaa;
+    min-height: 120px;
+    margin-bottom: 1.5rem;
+    position: relative;
+    letter-spacing: 0.06em;
+    line-height: 1.8;
+    transition: font-size 0.2s ease;
+  }
+
+  .sim-cursor {
+    display: inline-block;
+    width: 10px;
+    height: 1.1em;
+    background: #c8ccaa;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .sim-keyboard {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sim-qk-layout {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .sim-qk-left {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .sim-qk-divider {
+    width: 14px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .sim-qk-divider::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 5%; bottom: 5%;
+    width: 1px;
+    background: rgba(255,255,255,0.1);
+    transform: translateX(-50%);
+  }
+
+  .sim-qk-right {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .sim-key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.1s;
+    width: 58px;
+    height: 58px;
+    padding: 6px 4px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+    user-select: none;
+  }
+
+  .sim-key:hover {
+    background: rgba(200,204,216,0.15);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .sim-fn-key {
+    justify-content: center;
+    background: rgba(27,42,74,0.4);
+    border-color: rgba(100,130,180,0.3);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--silver-light);
+    letter-spacing: 0.06em;
+  }
+
+  .sim-key-top {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.5);
+    line-height: 1;
+    text-align: center;
+    width: 100%;
+  }
+
+  .sim-key-bot {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    line-height: 1;
+    text-align: center;
+    width: 100%;
+    letter-spacing: 0.04em;
+  }
+
+  .sim-key.lit {
+    background: rgba(184,188,200,0.25);
+    border-color: var(--silver);
+    box-shadow: 0 0 10px rgba(184,188,200,0.3), 0 3px 0 rgba(0,0,0,0.4);
+  }
+
+  .sim-key.pressed-anim {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.4);
+  }
+
+  .sim-controls {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .sim-btn {
+    padding: 0.6rem 1.4rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.7);
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .sim-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+  .sim-btn.active-btn { background: rgba(184,188,200,0.2); border-color: var(--silver); color: white; }
+
+  .sim-speed-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── CONTACT / CTA ─── */
+  #contact {
+    background: var(--navy);
+    color: rgba(255,255,255,0.85);
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .contact-left .section-title { color: var(--cream); }
+  .contact-left .section-label { color: rgba(255,255,255,0.4); }
+  .contact-left .section-label::before { background: rgba(255,255,255,0.2); }
+  .contact-left .section-body { color: rgba(255,255,255,0.55); max-width: 100%; }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .form-group label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 3px;
+    padding: 0.9rem 1.1rem;
+    color: rgba(255,255,255,0.85);
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+    outline: none;
+    resize: vertical;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--silver);
+  }
+
+  .form-group select option { background: var(--deep); }
+
+  .form-submit {
+    width: 100%;
+    padding: 1rem;
+    background: var(--metal-shine);
+    color: var(--navy);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 0.2s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.5);
+    margin-top: 0.5rem;
+  }
+
+  .form-submit:hover { opacity: 0.88; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #16181f;
+    padding: 2.5rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    background: var(--metal-shine);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .footer-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  .fade-up {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ─── FINANCE ─── */
+  #finance {
+    background: var(--cream-mid);
+    border-top: 1px solid rgba(27,42,74,0.1);
+  }
+
+  .finance-header {
+    max-width: 640px;
+    margin-bottom: 4rem;
+  }
+
+  .finance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .finance-price-card {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 2.8rem 2.4rem;
+    box-shadow: 0 20px 50px rgba(27,42,74,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .finance-price-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+  }
+
+  .finance-price-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 0.8rem;
+  }
+
+  .finance-price-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.8rem;
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 1rem;
+    background: var(--metal-shine);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .finance-price-sub {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+  }
+
+  .finance-price-includes {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 1.5rem;
+  }
+
+  .finance-includes-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 0.9rem;
+  }
+
+  .finance-includes-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: rgba(255,255,255,0.7);
+    padding: 0.35rem 0;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .finance-breakdown {
+    padding-top: 0.5rem;
+  }
+
+  .finance-breakdown-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+
+  .finance-breakdown-sub {
+    font-size: 1rem;
+    color: var(--text-light);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  .finance-bar-group {
+    margin-bottom: 1.8rem;
+  }
+
+  .finance-bar-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+  }
+
+  .finance-bar-label span:first-child {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.04em;
+  }
+
+  .finance-bar-note {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.88rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  .finance-bar-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(27,42,74,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 0.3rem;
+  }
+
+  .finance-bar-fill {
+    height: 100%;
+    background: var(--metal-shine);
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .finance-bar-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--navy-light);
+    letter-spacing: 0.08em;
+  }
+
+  .finance-breakdown-note {
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    font-style: italic;
+    line-height: 1.7;
+    border-left: 2px solid rgba(27,42,74,0.15);
+    padding-left: 1rem;
+  }
+
+  .finance-impact-block {
+    margin-top: 2.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, rgba(27,42,74,0.05) 0%, rgba(46,66,117,0.03) 100%);
+    border: 1px solid rgba(27,42,74,0.12);
+    border-radius: 4px;
+  }
+
+  .finance-impact-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--navy-light);
+    margin-bottom: 1rem;
+  }
+
+  .finance-impact-text {
+    font-size: 1rem;
+    color: var(--text-light);
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 0.9rem;
+  }
+
+  .finance-impact-text:last-child { margin-bottom: 0; }
+
+  .finance-impact-text strong {
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  /* ─── DIVIDER ─── */
+  .metal-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--silver), rgba(196,168,130,0.5), var(--silver), transparent);
+    margin: 0;
+    border: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 2rem; }
+    nav ul { display: none; }
+    section { padding: 5rem 2rem; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    #home { padding: 7rem 2rem 4rem; }
+    .cad-viewer { flex-direction: column; }
+    .cad-controls { width: 100%; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Quick<span>key</span></div>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#finance">Finance</a></li>
+    <li><a href="#contact" class="nav-cta">Contact Us</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Assistive Technology for Everyone</div>
+    <h1 class="hero-title">
+      Typing <em>shouldn't</em> be<br>
+      a <span class="shimmer">challenge.</span>
+    </h1>
+    <p class="hero-sub">Quickkey is a simplified keyboard designed with seniors in mind — intuitive, comfortable, and inspired by the computers you already know.</p>
+    <div class="hero-buttons">
+      <a href="#features" class="btn-primary">Explore Features</a>
+      <a href="#demo" class="btn-secondary">Try the Demo</a>
+    </div>
+    <div class="hero-keyboard">
+      <div>
+        <div class="keyboard-wrap qk-wrap">
+          <div class="qk-layout">
+
+            <!-- Left column: 1 col × 4 rows -->
+            <div class="qk-col-left">
+              <div class="key qk-key qk-mid-only" onclick="pressKey(this)"><span class="key-mid">+</span></div>
+              <div class="key qk-key qk-mid-only" onclick="pressKey(this)"><span class="key-mid">−</span></div>
+              <div class="key qk-key qk-mid-only" onclick="pressKey(this)"><span class="key-mid">#</span></div>
+              <div class="key qk-key qk-mid-only qk-fn" onclick="pressKey(this)"><span class="key-mid">ENT</span></div>
+            </div>
+
+            <!-- Divider -->
+            <div class="qk-divider"></div>
+
+            <!-- Right section: 3 cols × 4 rows -->
+            <div class="qk-col-right">
+
+              <!-- Row 1 -->
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">1</span>
+                <span class="key-lower">, . ? !</span>
+              </div>
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">2</span>
+                <span class="key-lower">ABC</span>
+              </div>
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">3</span>
+                <span class="key-lower">DEF</span>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">4</span>
+                <span class="key-lower">GHI</span>
+              </div>
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">5</span>
+                <span class="key-lower">JKL</span>
+              </div>
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">6</span>
+                <span class="key-lower">MNO</span>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">7</span>
+                <span class="key-lower">PQRS</span>
+              </div>
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">8</span>
+                <span class="key-lower">TUV</span>
+              </div>
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">9</span>
+                <span class="key-lower">WXYZ</span>
+              </div>
+
+              <!-- Row 4 -->
+              <div class="key qk-key qk-mid-only qk-fn" onclick="pressKey(this)"><span class="key-mid">SFT</span></div>
+              <div class="key qk-key" onclick="pressKey(this)">
+                <span class="key-upper">0</span>
+                <span class="key-lower">SPACE</span>
+              </div>
+              <div class="key qk-key qk-mid-only qk-fn" onclick="pressKey(this)"><span class="key-mid">DEL</span></div>
+
+            </div>
+          </div>
+        </div>
+        <div class="keyboard-label">↑ Click any key to feel it ↑</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="metal-divider">
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="fade-up">
+        <div class="section-label">Our Mission</div>
+        <h2 class="section-title">Built for hands that have lived a full life.</h2>
+        <p class="section-body">Quickkey was created for seniors and those with arthritis or limited hand mobility. We took inspiration from T9 texting on old mobile phones — a method of input that millions already know intuitively — and reimagined it as a comfortable, accessible keyboard experience built specifically for the computer age.</p>
+        <p class="section-body" style="margin-top:1rem;">No complex shortcuts. No tiny keys. No frustration. Just clear, large, responsive keys that respond to lighter pressure — so you can write emails to your grandchildren without any struggle.</p>
+        <div class="about-stats">
+          <div class="stat-card">
+            <div class="stat-number">36.36%</div>
+            <div class="stat-label">Larger Key Surface Area (0.75" vs. 0.55" standard)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">23h 30m</div>
+            <div class="stat-label">Of Design &amp; Execution</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Plug &amp; Play via USB-A &amp; USB-C</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">0</div>
+            <div class="stat-label">New Electronics — Built from Repurposed Hardware</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual fade-up" style="transition-delay:0.15s">
+        <div class="about-panel">
+          <p class="about-tagline">Technology should adapt to people — not the other way around.</p>
+          <div style="margin-top:2rem; display:flex; flex-direction:column; gap:1rem;">
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <div style="width:10px; height:10px; border-radius:50%; background:var(--silver); flex-shrink:0;"></div>
+              <span style="font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--cream); letter-spacing:0.06em;">Inspired by T9 texting on classic mobile phones</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <div style="width:10px; height:10px; border-radius:50%; background:var(--silver); flex-shrink:0;"></div>
+              <span style="font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--cream); letter-spacing:0.06em;">Designed with senior input</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <div style="width:10px; height:10px; border-radius:50%; background:var(--silver); flex-shrink:0;"></div>
+              <span style="font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--cream); letter-spacing:0.06em;">Works with any modern Windows or Mac computer</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <div style="width:10px; height:10px; border-radius:50%; background:var(--silver); flex-shrink:0;"></div>
+              <span style="font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--cream); letter-spacing:0.06em;">No software installation required</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="metal-divider">
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <div class="features-header fade-up">
+      <div class="section-label">Product Features</div>
+      <h2 class="section-title">Every detail reconsidered.</h2>
+      <p class="section-body">From the size of each keycap to the sound of every click, Quickkey was engineered to be kinder to aging hands.</p>
+    </div>
+    <div class="features-grid fade-up" style="transition-delay:0.1s">
+      <div class="feature-card">
+        <div class="feature-icon">⌨️</div>
+        <div class="feature-title">Oversized Keycaps</div>
+        <p class="feature-desc">Keys are 30% larger than standard keyboards, providing generous landing zones for fingers with reduced dexterity or tremors.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔤</div>
+        <div class="feature-title">High-Contrast Legends</div>
+        <p class="feature-desc">Crisp, bold lettering laser-etched on every key, optimized for low-vision users and bright or dim lighting environments.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎛️</div>
+        <div class="feature-title">T9-Inspired Layout</div>
+        <p class="feature-desc">Modeled on the familiar T9 texting input from classic mobile phones — a system millions already know — making the transition to typing on a computer feel natural and intuitive.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔇</div>
+        <div class="feature-title">Soft Tactile Feedback</div>
+        <p class="feature-desc">A satisfying but gentle click confirms each keypress without the harsh clatter, designed to be easy on sensitive fingers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">♻️</div>
+        <div class="feature-title">Reclaimed Electronics</div>
+        <p class="feature-desc">Every Quickkey repurposes internal electronics salvaged from discarded keyboards — fitted into affordable new housings so nothing goes to waste, and costs stay low.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔌</div>
+        <div class="feature-title">Universal Compatibility</div>
+        <p class="feature-desc">Simple USB-A and USB-C plug-and-play. No drivers, no setup, no confusion — just connect and start typing on any modern computer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="metal-divider">
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="section-inner">
+    <div class="demo-header fade-up">
+      <div class="section-label">Interactive Demo</div>
+      <h2 class="section-title">See & feel Quickkey.</h2>
+      <p class="section-body" style="margin:0 auto; text-align:center;">Explore the 3D model or try the typing simulator — right in your browser.</p>
+    </div>
+    <div class="demo-container fade-up" style="transition-delay:0.1s">
+      <div class="demo-topbar">
+        <div class="demo-dot red"></div>
+        <div class="demo-dot yellow"></div>
+        <div class="demo-dot green"></div>
+        <div class="demo-title-bar">QUICKKEY — PRODUCT SIMULATOR v1.0</div>
+      </div>
+      <div class="demo-tabs">
+        <div class="demo-tab active" onclick="switchTab('cad')">3D CAD Model</div>
+        <div class="demo-tab" onclick="switchTab('sim')">Typing Simulator</div>
+        <div class="demo-tab" onclick="switchTab('specs')">Specifications</div>
+      </div>
+      <div class="demo-body">
+
+        <!-- CAD Panel -->
+        <div id="tab-cad" class="demo-panel active">
+          <div class="cad-viewer">
+            <div class="cad-viewport" style="padding:0; overflow:hidden;">
+              <div id="cadThreeContainer" style="width:100%; height:100%; position:relative;"></div>
+              <div style="position:absolute; bottom:12px; left:12px; font-family:'Space Mono',monospace; font-size:0.58rem; color:rgba(255,255,255,0.2); letter-spacing:0.1em; pointer-events:none;">AUTO-ROTATING · QUICKKEY MK-1</div>
+            </div>
+            <div class="cad-controls">
+              <div>
+                <div class="cad-control-label">Key Size</div>
+                <input type="range" class="cad-slider" min="0.6" max="1.6" value="0.72" step="0.05" id="keyHeight" oninput="cadKeySize(this.value)">
+                <div style="font-family:'Space Mono',monospace; font-size:0.6rem; color:rgba(255,255,255,0.5); margin-top:4px;" id="keyHeightVal">13.7 mm</div>
+              </div>
+              <div>
+                <div class="cad-control-label">Text Size</div>
+                <input type="range" class="cad-slider" min="0.5" max="2.0" value="1" step="0.05" id="keySpacing" oninput="cadTextSize(this.value)">
+                <div style="font-family:'Space Mono',monospace; font-size:0.6rem; color:rgba(255,255,255,0.5); margin-top:4px;" id="keySpacingVal">6.4 mm</div>
+              </div>
+              <div class="cad-spec">
+                <div class="cad-spec-row"><span>Material</span><span>ABS + Rubber</span></div>
+                <div class="cad-spec-row"><span>Width</span><span>420 mm</span></div>
+                <div class="cad-spec-row"><span>Depth</span><span>145 mm</span></div>
+                <div class="cad-spec-row"><span>Weight</span><span>680 g</span></div>
+                <div class="cad-spec-row"><span>Interface</span><span>USB-A / USB-C</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIM Panel -->
+        <div id="tab-sim" class="demo-panel">
+          <div class="sim-status-bar">
+            <span id="simModeLabel">LETTER · lowercase</span>
+            <span id="simFontLabel">Text Size: 100%</span>
+          </div>
+          <div class="sim-screen" id="simScreen">
+            <span id="simText"></span><span class="sim-cursor"></span>
+          </div>
+          <div class="sim-keyboard">
+            <div class="sim-qk-layout">
+
+              <!-- Left column -->
+              <div class="sim-qk-left">
+                <div class="sim-key sim-fn-key" data-char="+">+</div>
+                <div class="sim-key sim-fn-key" data-char="-">−</div>
+                <div class="sim-key sim-fn-key" data-char="#">#</div>
+                <div class="sim-key sim-fn-key" data-char="ENT">ENT</div>
+              </div>
+
+              <!-- Divider -->
+              <div class="sim-qk-divider"></div>
+
+              <!-- Right 3x4 grid -->
+              <div class="sim-qk-right">
+                <div class="sim-key sim-t9-key" data-num="1" data-chars=",.?!">
+                  <span class="sim-key-top">1</span><span class="sim-key-bot">, . ? !</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="2" data-chars="ABC">
+                  <span class="sim-key-top">2</span><span class="sim-key-bot">ABC</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="3" data-chars="DEF">
+                  <span class="sim-key-top">3</span><span class="sim-key-bot">DEF</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="4" data-chars="GHI">
+                  <span class="sim-key-top">4</span><span class="sim-key-bot">GHI</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="5" data-chars="JKL">
+                  <span class="sim-key-top">5</span><span class="sim-key-bot">JKL</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="6" data-chars="MNO">
+                  <span class="sim-key-top">6</span><span class="sim-key-bot">MNO</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="7" data-chars="PQRS">
+                  <span class="sim-key-top">7</span><span class="sim-key-bot">PQRS</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="8" data-chars="TUV">
+                  <span class="sim-key-top">8</span><span class="sim-key-bot">TUV</span>
+                </div>
+                <div class="sim-key sim-t9-key" data-num="9" data-chars="WXYZ">
+                  <span class="sim-key-top">9</span><span class="sim-key-bot">WXYZ</span>
+                </div>
+                <div class="sim-key sim-fn-key" data-char="SFT">SFT</div>
+                <div class="sim-key sim-t9-key" data-num="0" data-chars=" ">
+                  <span class="sim-key-top">0</span><span class="sim-key-bot">SPACE</span>
+                </div>
+                <div class="sim-key sim-fn-key" data-char="DEL">DEL</div>
+              </div>
+
+            </div>
+          </div>
+          <div class="sim-controls">
+            <button class="sim-btn" onclick="clearSim()">Clear</button>
+            <button class="sim-btn" id="autoBtn" onclick="toggleAuto()">▶ Auto-Type Demo</button>
+            <span class="sim-speed-label" id="simSpeedLabel"></span>
+          </div>
+        </div>
+
+        <!-- SPECS Panel -->
+        <div id="tab-specs" class="demo-panel">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem;">
+            <div>
+              <div style="font-family:'Space Mono',monospace; font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.35); margin-bottom:1rem;">Physical</div>
+              <table style="width:100%; border-collapse:collapse;">
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Dimensions</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">420 × 145 × 32 mm</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Weight</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">680 g</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Key Count</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">84 keys</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Key Size</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">18 × 18 mm (+30%)</td>
+                </tr>
+                <tr>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Cable Length</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">1.8 m braided</td>
+                </tr>
+              </table>
+            </div>
+            <div>
+              <div style="font-family:'Space Mono',monospace; font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.35); margin-bottom:1rem;">Switches</div>
+              <table style="width:100%; border-collapse:collapse;">
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Type</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">Membrane + Scissor</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Actuation Force</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">35 g (±5 g)</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Travel Distance</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">3.2 mm</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Lifespan</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">50M keystrokes</td>
+                </tr>
+                <tr>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.35);">Compatibility</td>
+                  <td style="padding:0.7rem 0; font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(255,255,255,0.75); text-align:right;">Win / Mac / Linux</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+          <div style="margin-top:2rem; background:rgba(184,188,200,0.08); border:1px solid rgba(184,188,200,0.15); border-radius:4px; padding:1.2rem 1.5rem;">
+            <div style="font-family:'Space Mono',monospace; font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); margin-bottom:0.5rem;">Accessibility Certifications</div>
+            <div style="font-family:'Space Mono',monospace; font-size:0.62rem; color:rgba(255,255,255,0.5);">ADA Compliant · Section 508 Compatible · WCAG 2.1 Hardware Guidelines · CE / FCC / RoHS Certified</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="metal-divider">
+
+<!-- FINANCE -->
+<section id="finance">
+  <div class="section-inner">
+
+    <!-- Pricing -->
+    <div class="finance-header fade-up">
+      <div class="section-label">Pricing & Cost</div>
+      <h2 class="section-title">Built affordably.<br>Priced fairly.</h2>
+      <p class="section-body">Quickkey is designed to be accessible in every sense of the word — including price. By repurposing reclaimed electronics and keeping our housing costs lean, we're able to pass those savings directly to the people who need this product most.</p>
+    </div>
+
+    <div class="finance-grid fade-up" style="transition-delay:0.1s">
+
+      <!-- Price card -->
+      <div class="finance-price-card">
+        <div class="finance-price-eyebrow">Retail Price</div>
+        <div class="finance-price-number">$10.04</div>
+        <div class="finance-price-sub">Estimated retail price, inclusive of<br>a 10% margin on production costs.<br>One of the most affordable assistive<br>keyboards on the market.</div>
+        <div class="finance-price-includes">
+          <div class="finance-includes-title">Every unit includes</div>
+          <div class="finance-includes-item">✓ Quickkey keyboard</div>
+          <div class="finance-includes-item">✓ USB-A &amp; USB-C cable</div>
+          <div class="finance-includes-item">✓ Quick-start guide</div>
+          <div class="finance-includes-item">✓ No software required</div>
+        </div>
+      </div>
+
+      <!-- Cost breakdown -->
+      <div class="finance-breakdown">
+        <div class="finance-breakdown-title">Cost Breakdown</div>
+        <p class="finance-breakdown-sub">A transparent look at what goes into every Quickkey unit.</p>
+
+        <div class="finance-bar-group">
+          <div class="finance-bar-label">
+            <span>Reclaimed Electronics</span>
+            <span class="finance-bar-note">Sourced from Seton Hall University</span>
+          </div>
+          <div class="finance-bar-track">
+            <div class="finance-bar-fill" style="width:0%"></div>
+          </div>
+          <div class="finance-bar-pct">0%</div>
+        </div>
+
+        <div class="finance-bar-group">
+          <div class="finance-bar-label">
+            <span>Materials &amp; Housing</span>
+            <span class="finance-bar-note">PLA Filament (3D printed casing)</span>
+          </div>
+          <div class="finance-bar-track">
+            <div class="finance-bar-fill" style="width:45%"></div>
+          </div>
+          <div class="finance-bar-pct">45.2%</div>
+        </div>
+
+        <div class="finance-bar-group">
+          <div class="finance-bar-label">
+            <span>Assembly</span>
+            <span class="finance-bar-note">Labor &amp; quality control</span>
+          </div>
+          <div class="finance-bar-track">
+            <div class="finance-bar-fill" style="width:55%"></div>
+          </div>
+          <div class="finance-bar-pct">54.8%</div>
+        </div>
+
+        <div class="finance-breakdown-note">
+          Total estimated unit cost: $9.13, with a 10% margin applied for a retail price of <strong>$10.04</strong>. Electronics donated by Seton Hall University keep production costs exceptionally low.
+        </div>
+
+        <div class="finance-impact-block">
+          <div class="finance-impact-title">Why This Matters</div>
+          <p class="finance-impact-text">Utility costs at New Jersey state retirement homes account for approximately 7% of a senior resident's monthly bill — meaning technology expenses compound an already tight budget. Quickkey's affordable pricing model is estimated to reduce a resident's technology-related costs by up to <strong>$1,000</strong>, freeing up meaningful resources for daily living.</p>
+          <p class="finance-impact-text">Beyond cost savings, Quickkey directly addresses a broader gap in digital literacy among older adults. By repurposing surplus electronics from companies and institutions, we simultaneously reduce e-waste and equip seniors with familiar, approachable tools — turning discarded technology into a bridge for digital inclusion.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="metal-divider">
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-left fade-up">
+        <div class="section-label">Get in Touch</div>
+        <h2 class="section-title">Questions? We're happy to help.</h2>
+        <p class="section-body">Whether you're a caregiver, a senior looking to learn more, or a healthcare provider interested in our products — we'd love to hear from you.</p>
+        <div style="margin-top:3rem; display:flex; flex-direction:column; gap:1.5rem;">
+          <div>
+            <div style="font-family:'Space Mono',monospace; font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.4rem;">Email</div>
+            <div style="font-size:1.05rem; color:rgba(255,255,255,0.75);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="137b767f7f7c5362667a707878766a3d707c7e">[email&#160;protected]</a></div>
+          </div>
+          <div>
+            <div style="font-family:'Space Mono',monospace; font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.4rem;">Phone</div>
+            <div style="font-size:1.05rem; color:rgba(255,255,255,0.75);">1-800-QUICKEY</div>
+          </div>
+          <div>
+            <div style="font-family:'Space Mono',monospace; font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.4rem;">Hours</div>
+            <div style="font-size:1.05rem; color:rgba(255,255,255,0.75);">Mon–Fri, 9am–5pm EST</div>
+          </div>
+        </div>
+      </div>
+      <div class="fade-up" style="transition-delay:0.15s">
+        <div class="contact-form">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="Margaret Thompson">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="margaret@email.com">
+          </div>
+          <div class="form-group">
+            <label>I am a…</label>
+            <select>
+              <option>Senior / End User</option>
+              <option>Family Member / Caregiver</option>
+              <option>Healthcare Provider</option>
+              <option>Retailer / Distributor</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea rows="4" placeholder="I'd like to learn more about…"></textarea>
+          </div>
+          <button class="form-submit" onclick="submitForm(this)">Send Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Quickkey</div>
+  <div class="footer-text">© 2025 Quickkey, Inc. · Designed for Everyone · All Rights Reserved</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Key press hero animation
+  function pressKey(el) {
+    el.classList.add('pressed');
+    setTimeout(() => el.classList.remove('pressed'), 180);
+  }
+
+  // Fade-up observer — with immediate fallback for iframe/preview environments
+  const fadeEls = document.querySelectorAll('.fade-up');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+
+  fadeEls.forEach(el => observer.observe(el));
+
+  // Fallback: if nothing becomes visible within 600ms, reveal everything
+  setTimeout(() => {
+    fadeEls.forEach(el => el.classList.add('visible'));
+  }, 600);
+
+  // Tab switching
+  function switchTab(id) {
+    document.querySelectorAll('.demo-tab').forEach((t, i) => {
+      t.classList.toggle('active', ['cad','sim','specs'][i] === id);
+    });
+    document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  // ── THREE.JS CAD RENDERER ──────────────────────────────────────────
+  var _keyScale = 0.72, _textScale = 1.0, _cadTilt = 0;
+  var _threeReady = false;
+  var _threeScene, _threeCamera, _threeRenderer, _threeGroup;
+  var _threeAngle = 0;
+
+  var LEFT_KEYS = ['+', '-', '#', 'ENT'];
+  var RIGHT_KEYS = [
+    {n:'1', s:',.?!', fn:false}, {n:'2', s:'ABC', fn:false}, {n:'3', s:'DEF', fn:false},
+    {n:'4', s:'GHI', fn:false},  {n:'5', s:'JKL', fn:false}, {n:'6', s:'MNO', fn:false},
+    {n:'7', s:'PQRS',fn:false},  {n:'8', s:'TUV', fn:false}, {n:'9', s:'WXYZ',fn:false},
+    {n:'SFT',s:'',   fn:true},   {n:'0', s:'SPC', fn:false}, {n:'DEL',s:'',   fn:true}
+  ];
+
+  // Draw text onto a canvas and return it as a Three.js texture
+  function makeKeyTexture(line1, line2, isFn, tsScale) {
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var ctx = c.getContext('2d');
+    // Background matching key color
+    ctx.fillStyle = isFn ? '#a8c0d8' : '#f0ece2';
+    ctx.fillRect(0, 0, 256, 256);
+    // Subtle inner shadow to give depth
+    var grad = ctx.createRadialGradient(128, 128, 60, 128, 128, 160);
+    grad.addColorStop(0, 'rgba(255,255,255,0.0)');
+    grad.addColorStop(1, isFn ? 'rgba(0,30,60,0.12)' : 'rgba(0,0,0,0.08)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+    // Text
+    ctx.fillStyle = '#1b2a4a';
+    ctx.textAlign = 'center';
+    if (line2) {
+      ctx.font = 'bold ' + Math.round(72 * tsScale) + 'px monospace';
+      ctx.fillText(line1, 128, 90);
+      ctx.font = 'bold ' + Math.round(46 * tsScale) + 'px monospace';
+      ctx.fillText(line2, 128, 185);
+    } else {
+      ctx.font = 'bold ' + Math.round(62 * tsScale) + 'px monospace';
+      ctx.fillText(line1, 128, 145);
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function buildScene() {
+    if (!_threeScene) return;
+    // Clear existing keys/body
+    while (_threeGroup.children.length) _threeGroup.remove(_threeGroup.children[0]);
+
+    var ks = _keyScale;
+    var KW=1.0*ks, KH=0.28*ks, KD=1.0*ks, GAP=0.14*ks, PAD=0.28*ks, BH=0.22*ks, divW=0.18*ks;
+    var leftCols = 1, rightCols = 3, rows = 4;
+    var leftW = KW + PAD*2;
+    var rightW = KW*rightCols + GAP*(rightCols-1) + PAD*2;
+    var totalW = leftW + divW + rightW;
+    var totalD = KD*rows + GAP*(rows-1) + PAD*2;
+
+    // ── Rounded box geometry builder ──
+    function roundedBox(w, h, d, r, segs) {
+      r = Math.min(r, w/2, h/2, d/2);
+      var shape = new THREE.Shape();
+      var x = w/2 - r, y = d/2 - r;
+      shape.moveTo(-x, -d/2);
+      shape.lineTo( x, -d/2);
+      shape.quadraticCurveTo( w/2, -d/2,  w/2, -y);
+      shape.lineTo( w/2,  y);
+      shape.quadraticCurveTo( w/2,  d/2,  x,  d/2);
+      shape.lineTo(-x,  d/2);
+      shape.quadraticCurveTo(-w/2,  d/2, -w/2,  y);
+      shape.lineTo(-w/2, -y);
+      shape.quadraticCurveTo(-w/2, -d/2, -x, -d/2);
+      var extSettings = {
+        depth: h,
+        bevelEnabled: true,
+        bevelThickness: r * 0.6,
+        bevelSize: r * 0.6,
+        bevelSegments: segs || 4,
+        steps: 1
+      };
+      var geo = new THREE.ExtrudeGeometry(shape, extSettings);
+      geo.center();
+      // Rotate so the flat face is on top (Y up)
+      geo.rotateX(-Math.PI / 2);
+      return geo;
+    }
+
+    // Body slab — rounded
+    var bodyR = 0.12 * ks;
+    var bodyGeo = roundedBox(totalW, BH + bodyR, totalD, bodyR, 4);
+    var bodyMat = new THREE.MeshPhongMaterial({color:0xc4c8d8, shininess:80});
+    var bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+    bodyMesh.position.set(0, -bodyR*0.3, 0);
+    _threeGroup.add(bodyMesh);
+
+    // Helper: create one key — BoxGeometry for correct top-face UV mapping
+    function makeKey(x, y, z, w, h, d, tex, isFn) {
+      var sideColor = isFn ? 0x7090b0 : 0xc8c4ba;
+      var botColor  = isFn ? 0x3a5068 : 0x888480;
+      var mats = [
+        new THREE.MeshPhongMaterial({color: sideColor, shininess:40}), // right
+        new THREE.MeshPhongMaterial({color: sideColor, shininess:40}), // left
+        new THREE.MeshPhongMaterial({map: tex, shininess:50}),          // top ← texture here
+        new THREE.MeshPhongMaterial({color: botColor,  shininess:10}),  // bottom
+        new THREE.MeshPhongMaterial({color: sideColor, shininess:40}),  // front
+        new THREE.MeshPhongMaterial({color: sideColor, shininess:40}),  // back
+      ];
+      var geo = new THREE.BoxGeometry(w - 0.04*ks, h, d - 0.04*ks);
+      var mesh = new THREE.Mesh(geo, mats);
+      mesh.position.set(x, y, z);
+      _threeGroup.add(mesh);
+    }
+
+    var yKey = BH/2 + KH/2 - 0.02*ks;
+    var startX = -totalW/2;
+    var startZ = -totalD/2;
+
+    // Left column keys
+    for (var i=0; i<4; i++) {
+      var kx = startX + PAD + KW/2;
+      var kz = startZ + PAD + i*(KD+GAP) + KD/2;
+      var tex = makeKeyTexture(LEFT_KEYS[i], '', true, _textScale);
+      makeKey(kx, yKey, kz, KW, KH, KD, tex, true);
+    }
+
+    // Right grid keys
+    for (var ri=0; ri<RIGHT_KEYS.length; ri++) {
+      var col = ri%3, row = Math.floor(ri/3);
+      var rkx = startX + leftW + divW + PAD + col*(KW+GAP) + KW/2;
+      var rkz = startZ + PAD + row*(KD+GAP) + KD/2;
+      var rk = RIGHT_KEYS[ri];
+      var rtex = makeKeyTexture(rk.n, rk.s, rk.fn, _textScale);
+      makeKey(rkx, yKey, rkz, KW, KH, KD, rtex, rk.fn);
+    }
+
+    // Tilt the whole group based on _cadTilt
+    _threeGroup.rotation.x = (_cadTilt * Math.PI / 180) * 0.04;
+  }
+
+  function initThree() {
+    if (_threeReady) return;
+    var container = document.getElementById('cadThreeContainer');
+    if (!container) return;
+    _threeReady = true;
+
+    var W = container.clientWidth || 500;
+    var H = container.clientHeight || 420;
+
+    _threeScene = new THREE.Scene();
+    _threeScene.background = new THREE.Color(0x1a1c24);
+
+    // Grid helper for background feel
+    var grid = new THREE.GridHelper(10, 20, 0x2a2c34, 0x2a2c34);
+    grid.position.y = -1;
+    _threeScene.add(grid);
+
+    _threeCamera = new THREE.PerspectiveCamera(32, W/H, 0.1, 100);
+    _threeCamera.position.set(0, 4, 8);
+    _threeCamera.lookAt(0, 0, 0);
+
+    _threeRenderer = new THREE.WebGLRenderer({antialias: true});
+    _threeRenderer.setSize(W, H);
+    _threeRenderer.setPixelRatio(window.devicePixelRatio);
+    _threeRenderer.shadowMap.enabled = true;
+    container.appendChild(_threeRenderer.domElement);
+
+    // Lights
+    var ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    _threeScene.add(ambient);
+    var dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(4, 8, 6);
+    dirLight.castShadow = true;
+    _threeScene.add(dirLight);
+    var fillLight = new THREE.DirectionalLight(0xd0d8ff, 0.3);
+    fillLight.position.set(-4, 2, -4);
+    _threeScene.add(fillLight);
+
+    _threeGroup = new THREE.Group();
+    _threeScene.add(_threeGroup);
+
+    buildScene();
+
+    // Auto-rotate animation
+    function animate() {
+      requestAnimationFrame(animate);
+      _threeAngle += 0.004;
+      _threeGroup.rotation.y = _threeAngle;
+      _threeGroup.rotation.x = Math.sin(_threeAngle * 0.6) * 0.18 + (_cadTilt * 0.02);
+      _threeRenderer.render(_threeScene, _threeCamera);
+    }
+    animate();
+  }
+
+  setTimeout(initThree, 150);
+
+  function cadKeySize(val) {
+    _keyScale = parseFloat(val);
+    document.getElementById('keyHeightVal').textContent = (19.05*_keyScale).toFixed(1) + ' mm';
+    buildScene();
+  }
+  function cadTextSize(val) {
+    _textScale = parseFloat(val);
+    document.getElementById('keySpacingVal').textContent = (6.35*_textScale).toFixed(1) + ' mm';
+    buildScene();
+  }
+  function cadBaseTilt(val) {
+    _cadTilt = parseInt(val);
+    document.getElementById('actForceVal').textContent = _cadTilt + '°';
+  }
+
+  // Typing sim — T9 style
+  var simContent = '';
+  var simTextEl = document.getElementById('simText');
+  var simScreenEl = document.getElementById('simScreen');
+  var simModeLabel = document.getElementById('simModeLabel');
+  var simFontLabel = document.getElementById('simFontLabel');
+  var lastKey = null;
+  var lastKeyIdx = 0;
+  var t9Timer = null;
+
+  // State
+  var simLayer = 'letter';   // 'letter' or 'number'
+  var simShift = false;      // uppercase active
+  var simFontSize = 1.1;     // rem units
+  var simFontStep = 0.15;
+  var simFontMin = 0.7;
+  var simFontMax = 2.2;
+
+  function updateModeLabel() {
+    var layer = simLayer === 'number' ? 'NUMBER' : 'LETTER';
+    var cas = simLayer === 'number' ? '' : (simShift ? ' · UPPERCASE' : ' · lowercase');
+    simModeLabel.textContent = layer + cas;
+    simModeLabel.className = 'active-mode';
+    simFontLabel.textContent = 'Text Size: ' + Math.round((simFontSize / 1.1) * 100) + '%';
+  }
+
+  function updateFnKeyStates() {
+    document.querySelectorAll('.sim-fn-key').forEach(function(k) {
+      var ch = k.dataset.char;
+      if (ch === '#') k.classList.toggle('lit', simLayer === 'number');
+      if (ch === 'SFT') k.classList.toggle('lit', simShift);
+    });
+  }
+
+  // T9 keys
+  document.querySelectorAll('.sim-t9-key').forEach(function(key) {
+    key.addEventListener('click', function() {
+      this.classList.add('pressed-anim');
+      var self = this;
+      setTimeout(function() { self.classList.remove('pressed-anim'); }, 120);
+
+      var ch;
+      if (simLayer === 'number') {
+        // Number layer — output the upper digit
+        ch = this.dataset.num;
+        simContent += ch;
+        lastKey = null; lastKeyIdx = 0;
+      } else {
+        // Letter layer — T9 cycle through chars, lowercase unless shift
+        var chars = this.dataset.chars.toLowerCase();
+        if (lastKey === this) {
+          clearTimeout(t9Timer);
+          lastKeyIdx = (lastKeyIdx + 1) % chars.length;
+          var newCh = simShift ? chars[lastKeyIdx].toUpperCase() : chars[lastKeyIdx];
+          simContent = simContent.slice(0, -1) + newCh;
+        } else {
+          lastKey = this;
+          lastKeyIdx = 0;
+          ch = simShift ? chars[0].toUpperCase() : chars[0];
+          simContent += ch;
+        }
+        t9Timer = setTimeout(function() { lastKey = null; lastKeyIdx = 0; }, 2000);
+      }
+
+      simTextEl.textContent = simContent;
+    });
+  });
+
+  // Fn keys
+  document.querySelectorAll('.sim-fn-key').forEach(function(key) {
+    key.addEventListener('click', function() {
+      var ch = this.dataset.char;
+      this.classList.add('pressed-anim');
+      var self = this;
+      setTimeout(function() { self.classList.remove('pressed-anim'); }, 120);
+      lastKey = null; lastKeyIdx = 0;
+
+      if (ch === '+') {
+        // Magnify screen text
+        simFontSize = Math.min(simFontMax, simFontSize + simFontStep);
+        simScreenEl.style.fontSize = simFontSize + 'rem';
+      } else if (ch === '-') {
+        // Shrink screen text
+        simFontSize = Math.max(simFontMin, simFontSize - simFontStep);
+        simScreenEl.style.fontSize = simFontSize + 'rem';
+      } else if (ch === '#') {
+        // Toggle number / letter layer
+        simLayer = simLayer === 'letter' ? 'number' : 'letter';
+        if (simLayer === 'number') simShift = false; // reset shift when going to number mode
+      } else if (ch === 'SFT') {
+        // Toggle uppercase (only in letter layer)
+        if (simLayer === 'letter') simShift = !simShift;
+      } else if (ch === 'DEL') {
+        simContent = simContent.slice(0, -1);
+        simTextEl.textContent = simContent;
+      } else if (ch === 'ENT') {
+        simContent += '\n';
+        simTextEl.textContent = simContent;
+      }
+
+      updateModeLabel();
+      updateFnKeyStates();
+    });
+  });
+
+  // Init display
+  updateModeLabel();
+  updateFnKeyStates();
+
+  function clearSim() {
+    simContent = '';
+    simTextEl.textContent = '';
+    lastKey = null; lastKeyIdx = 0;
+    simLayer = 'letter';
+    simShift = false;
+    simFontSize = 1.1;
+    simScreenEl.style.fontSize = simFontSize + 'rem';
+    updateModeLabel();
+    updateFnKeyStates();
+    stopAuto();
+  }
+
+  // Auto-type
+  var autoInterval = null;
+  var demoPhrase = 'HELLO';
+  var autoIdx = 0;
+  var autoRunning = false;
+
+  // T9 map: char -> key number
+  var t9Map = {
+    'A':'2','B':'2','C':'2','D':'3','E':'3','F':'3',
+    'G':'4','H':'4','I':'4','J':'5','K':'5','L':'5',
+    'M':'6','N':'6','O':'6','P':'7','Q':'7','R':'7','S':'7',
+    'T':'8','U':'8','V':'8','W':'9','X':'9','Y':'9','Z':'9',
+    ' ':'0',',':'1','.':'1','?':'1','!':'1'
+  };
+
+  function toggleAuto() {
+    if (autoRunning) { stopAuto(); return; }
+    autoRunning = true;
+    document.getElementById('autoBtn').classList.add('active-btn');
+    document.getElementById('autoBtn').textContent = '■ Stop';
+    document.getElementById('simSpeedLabel').textContent = 'TYPING AT SENIOR-FRIENDLY PACE...';
+    clearSim();
+    autoIdx = 0;
+    autoInterval = setInterval(function() {
+      if (autoIdx >= demoPhrase.length) { stopAuto(); return; }
+      var ch = demoPhrase[autoIdx];
+      simContent += ch;
+      simTextEl.textContent = simContent;
+      // Highlight matching T9 key
+      var keyNum = t9Map[ch];
+      document.querySelectorAll('.sim-t9-key, .sim-fn-key').forEach(function(k) { k.classList.remove('lit'); });
+      if (keyNum !== undefined) {
+        document.querySelectorAll('.sim-t9-key').forEach(function(k) {
+          if (k.dataset.num === keyNum) {
+            k.classList.add('lit');
+            k.classList.add('pressed-anim');
+            setTimeout(function() { k.classList.remove('pressed-anim'); }, 120);
+          }
+        });
+      }
+      autoIdx++;
+    }, 500);
+  }
+
+  function stopAuto() {
+    clearInterval(autoInterval);
+    autoRunning = false;
+    document.getElementById('autoBtn').classList.remove('active-btn');
+    document.getElementById('autoBtn').textContent = '▶ Auto-Type Demo';
+    document.getElementById('simSpeedLabel').textContent = '';
+    document.querySelectorAll('.sim-t9-key, .sim-fn-key').forEach(function(k) { k.classList.remove('lit'); });
+  }
+
+  // Contact form
+  function submitForm(btn) {
+    btn.textContent = '✓ Message Sent!';
+    btn.style.background = 'linear-gradient(135deg, #a0b4a0 0%, #809080 100%)';
+    setTimeout(() => {
+      btn.textContent = 'Send Message';
+      btn.style.background = '';
+    }, 3000);
+  }
+</script>
+</body>
+</html>
